@@ -37,7 +37,7 @@ type Target = { host: string; privateKey: string; fingerprint: string | null };
  * The server's SSH host key is pinned on first use; a changed key aborts the publish.
  * Returns the host key fingerprint so the caller can store it.
  */
-export function publishFiles(t: Target, siteId: string, domain: string, files: Record<string, string>, log: (s: string) => void) {
+export function publishFiles(t: Target, siteId: string, domain: string, files: Record<string, string | Buffer>, log: (s: string) => void) {
   if (!/^[0-9a-f-]{36}$/.test(siteId)) throw new Error("Invalid site id");
   const root = `/srv/sites/${siteId}`;
   return new Promise<string>((resolve, reject) => {
@@ -54,7 +54,9 @@ export function publishFiles(t: Target, siteId: string, domain: string, files: R
           try {
             await p((cb) => sftp.mkdir(root, (e) => cb(e && (e as { code?: number }).code !== 4 ? e : null))).catch(() => {});
             for (const [name, body] of Object.entries(files)) {
-              if (name.includes("..") || name.startsWith("/")) throw new Error(`Bad file name ${name}`);
+              if (name.includes("..") || name.startsWith("/") || !/^[\w./-]+$/.test(name)) throw new Error(`Bad file name ${name}`);
+              const sub = name.includes("/") ? name.slice(0, name.lastIndexOf("/")) : "";
+              if (sub) await p((cb) => sftp.mkdir(`${root}/${sub}`, () => cb(null)));
               await p((cb) => sftp.writeFile(`${root}/${name}`, body, cb));
               log(`Uploaded ${name} (${Buffer.byteLength(body)} bytes)`);
             }

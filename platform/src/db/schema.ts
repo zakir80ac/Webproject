@@ -131,3 +131,41 @@ export const auditLog = pgTable("audit_log", {
   detail: text("detail").notNull().default(""),
   createdAt: created(),
 });
+
+export const campaignStatusEnum = pgEnum("campaign_status", ["queued", "writing", "rendering", "ready", "failed"]);
+
+/** A content campaign generated in the Content Studio: copy plus rendered posts, carousel and reel. */
+export const campaigns = pgTable("campaigns", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  agencyId: uuid("agency_id").notNull().references(() => agencies.id, { onDelete: "cascade" }),
+  clientId: uuid("client_id").notNull().references(() => clients.id, { onDelete: "cascade" }),
+  siteId: uuid("site_id").references(() => sites.id, { onDelete: "set null" }),
+  title: text("title").notNull().default(""),
+  goal: text("goal").notNull().default(""),
+  locale: text("locale").notNull(),
+  /** "ai" (Claude) or "rules" (no API key configured). */
+  source: text("source").notNull().default(""),
+  /** Shape: Campaign in src/design/library. */
+  data: jsonb("data"),
+  status: campaignStatusEnum("status").notNull().default("queued"),
+  log: text("log").notNull().default(""),
+  createdAt: created(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+});
+
+/** A rendered file (PNG or MP4) belonging to a campaign. Bytes live on disk under STORAGE_DIR. */
+export const assets = pgTable("assets", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  agencyId: uuid("agency_id").notNull().references(() => agencies.id, { onDelete: "cascade" }),
+  campaignId: uuid("campaign_id").notNull().references(() => campaigns.id, { onDelete: "cascade" }),
+  /** post | slide | reel */
+  kind: text("kind").notNull(),
+  name: text("name").notNull(),
+  format: text("format").notNull(),
+  caption: text("caption").notNull().default(""),
+  mime: text("mime").notNull(),
+  path: text("path").notNull(),
+  bytes: integer("bytes").notNull(),
+  position: integer("position").notNull().default(0),
+  createdAt: created(),
+});

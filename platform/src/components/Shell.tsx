@@ -8,8 +8,8 @@ import LanguagePicker from "./LanguagePicker";
 
 const NAV: Record<string, [string, MessageKey][]> = {
   platform_admin: [["/admin", "nav.agencies"], ["/admin/settings", "settings.platform"]],
-  agency_owner: [["/agency", "nav.dashboard"], ["/agency/clients", "nav.clients"], ["/agency/sites", "nav.sites"], ["/agency/servers", "nav.servers"], ["/agency/settings", "nav.settings"]],
-  agency_staff: [["/agency", "nav.dashboard"], ["/agency/clients", "nav.clients"], ["/agency/sites", "nav.sites"], ["/agency/servers", "nav.servers"]],
+  agency_owner: [["/agency", "nav.dashboard"], ["/agency/clients", "nav.clients"], ["/agency/sites", "nav.sites"], ["/agency/studio", "nav.studio"], ["/agency/servers", "nav.servers"], ["/agency/settings", "nav.settings"]],
+  agency_staff: [["/agency", "nav.dashboard"], ["/agency/clients", "nav.clients"], ["/agency/sites", "nav.sites"], ["/agency/studio", "nav.studio"], ["/agency/servers", "nav.servers"]],
   client: [["/portal", "nav.portal"]],
 };
 

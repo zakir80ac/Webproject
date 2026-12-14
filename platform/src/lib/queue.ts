@@ -12,3 +12,10 @@ const g = globalThis as unknown as { __q?: Queue<PublishJob> };
 export function publishQueue() {
   return (g.__q ??= new Queue<PublishJob>(QUEUE, { connection: redisConnection() }));
 }
+
+export const STUDIO_QUEUE = "studio";
+export type StudioJob = { campaignId: string };
+const gs = globalThis as unknown as { __sq?: Queue<StudioJob> };
+export function studioQueue() {
+  return (gs.__sq ??= new Queue<StudioJob>(STUDIO_QUEUE, { connection: redisConnection() }));
+}

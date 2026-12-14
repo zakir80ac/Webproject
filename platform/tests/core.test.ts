@@ -38,9 +38,10 @@ describe("site templates", () => {
   it("escapes client content", () => {
     const c = { ...defaultContent("restaurant", "<script>alert(1)</script>"), color: "red;}body{x" };
     const { "index.html": html, "style.css": css } = renderSite("restaurant", c, "en");
-    expect(html).not.toContain("<script>alert");
-    expect(html).toContain("&lt;script&gt;");
-    expect(css).toContain("--c:#0b5d63");
+    expect(String(html)).not.toContain("<script>alert");
+    expect(String(html)).toContain("&lt;script&gt;");
+    expect(String(css)).not.toContain("body{x");
+    expect(String(css)).toContain("--accent:#c8442b");
   });
   it("renders right-to-left for Arabic", () => {
     expect(renderSite("clinic", defaultContent("clinic", "x"), "ar")["index.html"]).toContain('dir="rtl"');
