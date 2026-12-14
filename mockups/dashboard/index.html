@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PresenceOS dashboards</title>
-<meta name="claude:search" content="A clickable mockup of two dashboards for a web agency platform: an agency owner command center with revenue, client, traffic, content and server charts, and a client performance dashboard with visitors, leads, social growth, approvals and reports. Switch between the views and between sample clients. Looks like a SaaS analytics admin panel with line and bar charts, KPI tiles and tables.">
+<meta name="claude:search" content="A clickable mockup of two dashboards for a web agency platform: an agency owner command center with revenue, client, traffic, content and server charts, and a client performance dashboard with visitors, leads, social growth, approvals and reports. Both are split into tabbed sections such as finance, clients, marketing, operations and security. Switch between the views and between sample clients. Looks like a SaaS analytics admin panel with line and bar charts, KPI tiles and tables.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text&display=swap" rel="stylesheet">
 <style>
@@ -94,6 +94,20 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .cal em{display:block;font-style:normal;border-radius:4px;padding:1px 4px;margin-top:3px;color:#fff;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .empty{color:var(--mute);font-size:14px;padding:10px 0}
 [hidden]{display:none!important}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--rule);margin:0 0 18px;scrollbar-width:thin}
+.tabs a{flex:none;padding:0 14px;min-height:46px;display:flex;align-items:center;gap:8px;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent;font-weight:500}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{color:var(--teal);border-bottom-color:var(--teal)}
+.badge{background:var(--bad);color:#fff;border-radius:10px;font-size:12px;line-height:20px;padding:0 7px}
+.badge:empty{display:none}
+.sec+.sec{margin-top:32px}
+.sh{margin:0 0 12px}.sh h2{font-size:24px;font-weight:600}.sh p{color:var(--mute)}
+.depts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.dept{display:block;background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;color:inherit;text-decoration:none}
+.dept:hover{border-color:var(--teal)}
+.dept h2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.dept h2 span{color:var(--teal);font-size:13px;font-weight:500}
+.dept .status{font-size:14px;gap:4px 12px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.5em}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -125,20 +139,81 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       </div>
     </div>
   </div>
-  <div class="kpis" id="o-kpis"></div>
-  <div class="grid">
-    <div class="card w8"><h2>Monthly recurring revenue by package</h2><p class="sub">Hover for the monthly breakdown</p><div class="legend" id="lg-rev"></div><div class="chart" id="c-rev"></div></div>
-    <div class="card w4"><h2>Clients by status</h2><p class="sub" id="st-sub"></p><div class="stackbar" id="st-bar"></div><div class="bars" id="st-list"></div></div>
-    <div class="card"><h2>Revenue by client</h2><p class="sub">Top 10, monthly fee</p><div class="bars" id="b-client"></div></div>
-    <div class="card"><h2>Profit per client</h2><p class="sub">Fee minus hosting and AI costs, this month</p><div class="bars" id="b-profit"></div></div>
-    <div class="card"><h2>Traffic delivered to client sites</h2><p class="sub">Visitors across all sites, per month</p><div class="chart" id="c-traffic"></div></div>
-    <div class="card"><h2>Leads generated for clients</h2><p class="sub">Form fills, calls and offer redemptions</p><div class="chart" id="c-leads"></div></div>
-    <div class="card w8"><h2>Content published per week</h2><p class="sub">Posts and articles by network, last 12 weeks</p><div class="legend" id="lg-content"></div><div class="chart" id="c-content"></div></div>
-    <div class="card w4"><h2>Hetzner servers</h2><p class="sub">CPU load and sites hosted</p><div id="servers" class="list"></div></div>
-    <div class="card w12"><h2>Clients</h2><p class="sub">Click a column to sort · Click a client to open their dashboard</p><div class="scroll"><table class="stack" id="t-clients"></table></div></div>
-    <div class="card"><h2>Alerts</h2><p class="sub">Needs your attention</p><div class="list" id="alerts"></div></div>
-    <div class="card"><h2>Activity</h2><p class="sub">Latest across the platform</p><div class="list" id="feed"></div></div>
-  </div>
+  <nav class="tabs" aria-label="Owner sections">
+    <a href="#owner" data-t="overview">Overview</a>
+    <a href="#owner-finance" data-t="finance">Finance</a>
+    <a href="#owner-clients" data-t="clients">Clients</a>
+    <a href="#owner-marketing" data-t="marketing">Marketing and content</a>
+    <a href="#owner-operations" data-t="operations">Operations</a>
+    <a href="#owner-security" data-t="security">Security <span class="badge">3</span></a>
+  </nav>
+
+  <section class="sec" data-s="overview">
+    <div class="kpis" id="o-kpis"></div>
+    <div class="depts" id="depts"></div>
+    <div class="grid" style="margin-top:16px">
+      <div class="card"><h2>Alerts</h2><p class="sub">Needs your attention, from every section</p><div class="list" id="alerts"></div></div>
+      <div class="card"><h2>Activity</h2><p class="sub">Latest across the platform</p><div class="list" id="feed"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" data-s="finance">
+    <div class="sh"><h2>Finance</h2><p>Revenue, costs, profit and invoices</p></div>
+    <div class="kpis" id="fin-kpis"></div>
+    <div class="grid">
+      <div class="card w8"><h2>Monthly recurring revenue by package</h2><p class="sub">Hover for the monthly breakdown</p><div class="legend" id="lg-rev"></div><div class="chart" id="c-rev"></div></div>
+      <div class="card w4"><h2>Costs this month</h2><p class="sub" id="cost-sub"></p><div class="bars" id="b-cost"></div></div>
+      <div class="card"><h2>Revenue by client</h2><p class="sub">Top 10, monthly fee</p><div class="bars" id="b-client"></div></div>
+      <div class="card"><h2>Profit per client</h2><p class="sub">Fee minus hosting and AI costs, this month</p><div class="bars" id="b-profit"></div></div>
+      <div class="card w12"><h2>Recent invoices</h2><p class="sub">December billing run</p><div class="scroll"><table class="stack" id="t-inv"></table></div></div>
+    </div>
+  </section>
+
+  <section class="sec" data-s="clients">
+    <div class="sh"><h2>Clients</h2><p>Who is active, who is at risk, and who renews next</p></div>
+    <div class="kpis" id="cl-kpis"></div>
+    <div class="grid">
+      <div class="card w4"><h2>Clients by status</h2><p class="sub" id="st-sub"></p><div class="stackbar" id="st-bar"></div><div class="bars" id="st-list"></div></div>
+      <div class="card w4"><h2>Clients by package</h2><p class="sub">All 50 clients</p><div class="bars" id="b-pkg"></div></div>
+      <div class="card w4"><h2>Renewing in the next 30 days</h2><p class="sub">Sample clients below</p><div class="list" id="renew"></div></div>
+      <div class="card w12"><h2>Client list</h2><p class="sub">14 most recent of 50 clients · Click a column to sort · Click a client to open their dashboard</p><div class="scroll"><table class="stack" id="t-clients"></table></div></div>
+    </div>
+  </section>
+
+  <section class="sec" data-s="marketing">
+    <div class="sh"><h2>Marketing and content</h2><p>Traffic, leads and content you deliver for clients</p></div>
+    <div class="kpis" id="mk-kpis"></div>
+    <div class="grid">
+      <div class="card"><h2>Traffic delivered to client sites</h2><p class="sub">Visitors across all sites, per month</p><div class="chart" id="c-traffic"></div></div>
+      <div class="card"><h2>Leads generated for clients</h2><p class="sub">Form fills, calls and offer redemptions</p><div class="chart" id="c-leads"></div></div>
+      <div class="card w8"><h2>Content published per week</h2><p class="sub">Posts and articles by network, last 12 weeks</p><div class="legend" id="lg-content"></div><div class="chart" id="c-content"></div></div>
+      <div class="card w4"><h2>Social accounts connected</h2><p class="sub">Across all clients</p><div class="bars" id="b-social"></div></div>
+      <div class="card"><h2>Waiting for client approval</h2><p class="sub">Posts and articles, by client</p><div class="bars" id="b-wait"></div></div>
+      <div class="card"><h2>AI content this month</h2><p class="sub">Drafted by AI, then reviewed by your team</p><div class="bars" id="b-ai"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" data-s="operations">
+    <div class="sh"><h2>Operations</h2><p>Hetzner servers, publishing and background jobs</p></div>
+    <div class="kpis" id="op-kpis"></div>
+    <div class="grid">
+      <div class="card w4"><h2>Hetzner servers</h2><p class="sub">CPU load and sites hosted</p><div id="servers" class="list"></div></div>
+      <div class="card w8"><h2>Site publishes per week</h2><p class="sub">Deployments to Hetzner, last 12 weeks</p><div class="chart" id="c-deploy"></div></div>
+      <div class="card"><h2>Job queue right now</h2><p class="sub">Waiting to run</p><div class="bars" id="b-queue"></div></div>
+      <div class="card"><h2>Recent deployments</h2><p class="sub">Newest first</p><div class="list" id="deploys"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" data-s="security">
+    <div class="sh"><h2>Security</h2><p>Certificates, backups, access and attacks blocked</p></div>
+    <div class="kpis" id="sec-kpis"></div>
+    <div class="grid">
+      <div class="card w8"><h2>Attacks blocked per day</h2><p class="sub">Firewall and login protection, last 14 days</p><div class="legend" id="lg-atk"></div><div class="chart" id="c-atk"></div></div>
+      <div class="card w4"><h2>Security checklist</h2><p class="sub">Platform-wide</p><div class="list" id="check"></div></div>
+      <div class="card"><h2>Certificates and connections to fix</h2><p class="sub">SSL certificates and social media logins</p><div class="list" id="certs"></div></div>
+      <div class="card"><h2>Sign-in activity</h2><p class="sub">Staff and client logins, latest first</p><div class="scroll"><table class="stack" id="t-login"></table></div></div>
+    </div>
+  </section>
 </section>
 
 <!-- CLIENT -->
@@ -153,22 +228,70 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <select id="pick"></select>
     </div>
   </div>
-  <div class="kpis" id="c-kpis"></div>
-  <div class="grid">
-    <div class="card w8"><h2>Website visitors</h2><p class="sub">Daily, last 30 days</p><div class="chart" id="c-visits"></div></div>
-    <div class="card w4"><h2>Where visitors come from</h2><p class="sub">Share of visits, last 30 days</p><div class="bars" id="b-src"></div></div>
-    <div class="card"><h2>Followers by network</h2><p class="sub">Last 12 weeks</p><div class="legend" id="lg-fol"></div><div class="chart" id="c-fol"></div></div>
-    <div class="card"><h2>Leads per week</h2><p class="sub" id="conv"></p><div class="chart" id="c-cleads"></div></div>
-    <div class="card w12"><h2>Best performing posts</h2><p class="sub">This month, ranked by link clicks</p><div class="posts" id="posts"></div></div>
-    <div class="card"><h2>Top pages and offers</h2><p class="sub">Visits, last 30 days</p><div class="bars" id="b-pages"></div></div>
-    <div class="card"><h2>Visitors by device and city</h2><p class="sub">Last 30 days</p><div class="stackbar" id="dev-bar"></div><div class="legend" id="lg-dev"></div><div class="bars" id="b-city" style="margin-top:12px"></div></div>
-    <div class="card"><h2>Waiting for your approval</h2><p class="sub" id="ap-sub"></p><div class="list" id="approvals"></div></div>
-    <div class="card"><h2>Content calendar</h2><p class="sub">December 2026</p><div class="cal" id="cal"></div></div>
-    <div class="card w8"><h2>Leads inbox</h2><p class="sub">Newest first</p><div class="scroll"><table class="stack" id="t-leads"></table></div></div>
-    <div class="card w4"><h2>Website status</h2><p class="sub">Hosted on PresenceOS</p><div class="status" id="site"></div></div>
-    <div class="card"><h2>What we did for you this month</h2><p class="sub">Work log</p><div class="list" id="work"></div></div>
-    <div class="card"><h2>Monthly report and billing</h2><p class="sub">November 2026 summary, written by AI</p><p id="summary" style="font-size:15px"></p><div class="status" id="bill" style="margin-top:14px"></div><div class="acts"><button class="btn pri" id="dl">Download PDF report</button><button class="btn" id="up">Upgrade package</button></div><p class="d" id="msg" style="color:var(--mute);margin-top:8px"></p></div>
-  </div>
+  <nav class="tabs" aria-label="Client sections">
+    <a href="#client" data-t="overview">Overview</a>
+    <a href="#client-website" data-t="website">Website</a>
+    <a href="#client-social" data-t="social">Social and content <span class="badge" id="ap-badge"></span></a>
+    <a href="#client-leads" data-t="leads">Leads and sales</a>
+    <a href="#client-billing" data-t="billing">Billing and reports</a>
+    <a href="#client-security" data-t="security">Security</a>
+  </nav>
+
+  <section class="sec" data-s="overview">
+    <div class="kpis" id="c-kpis"></div>
+    <div class="grid">
+      <div class="card w8"><h2>Your month in short</h2><p class="sub">November 2026 summary, written by AI</p><p id="summary" style="font-size:17px;line-height:1.55"></p></div>
+      <div class="card w4"><h2>What we did for you this month</h2><p class="sub">Work log</p><div class="list" id="work"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" data-s="website">
+    <div class="sh"><h2>Website</h2><p>Visitors, pages and site health</p></div>
+    <div class="grid">
+      <div class="card w8"><h2>Website visitors</h2><p class="sub">Daily, last 30 days</p><div class="chart" id="c-visits"></div></div>
+      <div class="card w4"><h2>Where visitors come from</h2><p class="sub">Share of visits, last 30 days</p><div class="bars" id="b-src"></div></div>
+      <div class="card"><h2>Top pages and offers</h2><p class="sub">Visits, last 30 days</p><div class="bars" id="b-pages"></div></div>
+      <div class="card"><h2>Visitors by device and city</h2><p class="sub">Last 30 days</p><div class="stackbar" id="dev-bar"></div><div class="legend" id="lg-dev"></div><div class="bars" id="b-city" style="margin-top:12px"></div></div>
+      <div class="card w12"><h2>Website status</h2><p class="sub">Hosted on PresenceOS</p><div class="status" id="site" style="max-width:560px"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" data-s="social">
+    <div class="sh"><h2>Social and content</h2><p>Followers, best posts, approvals and what is scheduled</p></div>
+    <div class="grid">
+      <div class="card"><h2>Followers by network</h2><p class="sub">Last 12 weeks</p><div class="legend" id="lg-fol"></div><div class="chart" id="c-fol"></div></div>
+      <div class="card"><h2>Waiting for your approval</h2><p class="sub" id="ap-sub"></p><div class="list" id="approvals"></div></div>
+      <div class="card w12"><h2>Best performing posts</h2><p class="sub">This month, ranked by link clicks</p><div class="posts" id="posts"></div></div>
+      <div class="card w12"><h2>Content calendar</h2><p class="sub">December 2026</p><div class="cal" id="cal"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" data-s="leads">
+    <div class="sh"><h2>Leads and sales</h2><p>Enquiries and offers that turned visitors into customers</p></div>
+    <div class="grid">
+      <div class="card"><h2>Leads per week</h2><p class="sub" id="conv"></p><div class="chart" id="c-cleads"></div></div>
+      <div class="card"><h2>Offer performance</h2><p class="sub">Coupon codes redeemed this month</p><div class="bars" id="b-offer"></div></div>
+      <div class="card w12"><h2>Leads inbox</h2><p class="sub">Newest first</p><div class="scroll"><table class="stack" id="t-leads"></table></div></div>
+    </div>
+  </section>
+
+  <section class="sec" data-s="billing">
+    <div class="sh"><h2>Billing and reports</h2><p>Your package, invoices and monthly reports</p></div>
+    <div class="grid">
+      <div class="card"><h2>Your package</h2><p class="sub">Billed monthly</p><div class="status" id="bill"></div><div class="acts"><button class="btn pri" id="dl">Download latest PDF report</button><button class="btn" id="up">Upgrade package</button></div><p class="d" id="msg" style="color:var(--mute);margin-top:8px"></p></div>
+      <div class="card"><h2>Invoices</h2><p class="sub">Last 4 months</p><div class="scroll"><table class="stack" id="t-cinv"></table></div></div>
+      <div class="card w12"><h2>Monthly reports</h2><p class="sub">Sent to you by email on the 1st of each month</p><div class="list" id="reports"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" data-s="security">
+    <div class="sh"><h2>Security</h2><p>How your website and accounts are protected</p></div>
+    <div class="grid">
+      <div class="card"><h2>Protection status</h2><p class="sub">Checked every hour</p><div class="list" id="c-check"></div></div>
+      <div class="card"><h2>Connected accounts</h2><p class="sub">Social media logins we post with</p><div class="list" id="c-conn"></div></div>
+      <div class="card w12"><h2>Who signed in to your dashboard</h2><p class="sub">Latest first</p><div class="scroll"><table class="stack" id="t-clogin"></table></div></div>
+    </div>
+  </section>
 </section>
 <p class="note">All names and numbers are sample data for this mockup. Prices shown in euros.</p>
 </main>
@@ -247,6 +370,89 @@ const clients=names.map((n,i)=>{const p=pk[i];const tr=Math.round((p==='Pro'?900
   let h=100;if(trend<0)h+=trend;if(lastAct[i]>30)h-=40;else if(lastAct[i]>10)h-=15;if(overdue)h-=25;if(stat[i]==='Paused')h-=20;
   return {i,name:n,pkg:p,fee,status:stat[i],last:lastAct[i],sites:p==='Pro'?2:1,social:p==='Starter'?0:p==='Growth'?2:4,traffic:tr,trend,leads:Math.round(tr*(.006+rnd()*.008)),health:Math.max(5,Math.min(100,h)),renew:['Jan 4','Jan 12','Feb 1','Dec 28','Jan 20','Mar 2','Jan 9','Dec 19','Feb 15','Jan 30','Dec 22','Feb 8','Mar 14','Jan 2'][i],cost,overdue}});
 
+// ---------- section content (finance, clients, marketing, operations, security) ----------
+const dot=(c,t)=>`<span class="pill"><span class="dot" style="background:var(--${c})"></span>${t}</span>`;
+const items=(id,arr)=>{$(id).innerHTML=arr.map(a=>`<div class="item"><span class="ico" aria-hidden="true">${a[0]}</span><span>${a[1]}${a[2]?`<small>${a[2]}</small>`:''}</span></div>`).join('')};
+const tbl=(id,head,rows,numCols=[])=>{$(id).innerHTML=`<thead><tr>${head.map((h,i)=>`<th class="${numCols.includes(i)?'num':''}" style="cursor:default">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${numCols.includes(i)?'num':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody>`};
+const DOC='<svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5h5l3 3v8H3z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+const COSTS=[['AI content and images',410],['Social media tools and APIs',120],['Video rendering',95],['Hetzner servers',62],['Domains',40],['Email and SMS',35],['Storage and backups',18]];
+const costTot=COSTS.reduce((s,c)=>s+c[1],0);
+const TOTAL={all:50,active:44,onboarding:3,paused:2,cancelled:1};
+function sections(mrrNow,mrrPrev){
+  const margin=(mrrNow-costTot)/mrrNow*100;
+  // finance
+  kpis('fin-kpis',[
+    ['Monthly recurring revenue',eur(mrrNow),pct(mrrNow,mrrPrev)+' <span>vs Oct</span>'],
+    ['Yearly run rate',eur(mrrNow*12),'<span>MRR × 12</span>'],
+    ['Average per client',eur(mrrNow/TOTAL.active),'<span>per active client / month</span>'],
+    ['Platform costs',eur(costTot),'<span>this month, before salaries</span>'],
+    ['Gross margin',margin.toFixed(1)+'%','<span>revenue minus platform costs</span>'],
+    ['Overdue',eur(149),'<span class="d dn">1 invoice · 14 days</span>']]);
+  $('cost-sub').textContent=`${eur(costTot)} total · ${(costTot/mrrNow*100).toFixed(1)}% of revenue`;
+  bars('b-cost',COSTS,eur,'var(--s2)');
+  const inv=[['#1214','Olive & Thyme Bistro','€1,090','Dec 1',dot('good','Paid')],['#1213','Vista Eye Clinic','€1,190','Dec 1',dot('good','Paid')],['#1212','Harbor Realty','€990','Dec 1',dot('warn','Sent, due Dec 15')],['#1211','Northgate Dental','€449','Dec 1',dot('good','Paid')],['#1210','Peak Fitness Studio','€449','Dec 1',dot('warn','Sent, due Dec 15')],['#1102','Urban Brew Coffee','€149','Nov 1',dot('bad','Overdue 14 days')]];
+  tbl('t-inv',['Invoice','Client','Amount','Issued','Status'],inv,[2]);
+  // clients
+  const risk=clients.filter(c=>c.health<50).length,watch=clients.filter(c=>c.health>=50&&c.health<75).length;
+  kpis('cl-kpis',[
+    ['Total clients',TOTAL.all,'<span>on all packages</span>'],
+    ['Active clients',TOTAL.active,'<span>paid and active in 30 days</span>'],
+    ['New this month','3',pct(3,2)+' <span>vs Oct</span>'],
+    ['Lost this quarter',TOTAL.cancelled,'<span>2% churn</span>'],
+    ['At risk',risk,`<span>${watch} more to watch</span>`],
+    ['Renewing in 30 days',clients.filter(c=>/^(Dec|Jan)/.test(c.renew)).length,'<span>of the 14 below</span>']]);
+  const groups=[['Active',TOTAL.active,'var(--s1)'],['Onboarding',TOTAL.onboarding,'var(--s3)'],['Paused',TOTAL.paused,'var(--s2)'],['Cancelled',TOTAL.cancelled,'var(--mute)']];
+  $('st-sub').textContent=`${TOTAL.all} clients · ${TOTAL.cancelled} cancelled this quarter`;
+  $('st-bar').innerHTML=groups.map(g=>`<div style="flex:${g[1]};background:${g[2]}" title="${g[0]}: ${g[1]}"></div>`).join('');
+  bars('st-list',groups,num);
+  bars('b-pkg',[['Starter · €149',26],['Growth · €449',17],['Pro · €990+',7]],num);
+  const ord=m=>({Dec:0,Jan:1}[m.split(' ')[0]]??2)*100+ +m.split(' ')[1];
+  $('renew').innerHTML=clients.filter(c=>/^(Dec|Jan)/.test(c.renew)).sort((a,b)=>ord(a.renew)-ord(b.renew)).slice(0,6).map(c=>{const h=c.health>=75?['good','Likely']:c.health>=50?['warn','Check in']:['bad','At risk'];return `<div class="item" style="justify-content:space-between"><span>${c.name}<small>${c.renew} · ${c.pkg} · ${eur(c.fee)}</small></span>${dot(h[0],h[1])}</div>`}).join('');
+  // marketing
+  kpis('mk-kpis',[
+    ['Visitors delivered',kfmt(traffic[11]),pct(traffic[11],traffic[10])+' <span>vs Oct</span>'],
+    ['Leads for clients',num(leads[11]),pct(leads[11],leads[10])+' <span>vs Oct</span>'],
+    ['Posts published','412','<span>this month, all networks</span>'],
+    ['Blog articles','58','<span>this month</span>'],
+    ['Reels produced','46','<span>this month</span>'],
+    ['Approved first time','91%','<span>no changes requested</span>']]);
+  bars('b-social',[['Instagram',31],['Google Business',27],['Facebook',22],['LinkedIn',19],['TikTok',6]],num);
+  bars('b-wait',[['Harbor Realty',4],['Sahara Travel',3],['Olive & Thyme Bistro',2],['Atlas Legal',2],['Peak Fitness Studio',1]],num,'var(--s2)');
+  bars('b-ai',[['Captions and posts',412],['Images',286],['Blog articles',58],['Reels',46],['Offer pages',14]],num,'var(--s3)');
+  // operations
+  kpis('op-kpis',[
+    ['Sites hosted','68','<span>on 3 Hetzner servers</span>'],
+    ['Publishes this month','214',pct(214,188)+' <span>vs Nov 1–14</span>'],
+    ['Average publish time','42 s','<span>build to live</span>'],
+    ['Failed publishes','2','<span>both retried and fixed</span>'],
+    ['Jobs waiting','37','<span>posts, builds, renders</span>'],
+    ['Uptime','99.98%','<span>last 30 days</span>']]);
+  chart($('c-deploy'),{label:'Site publishes per week',labels:[...Array(12)].map((_,i)=>'W'+(39+i)),stack:true,series:[{name:'Publishes',vals:[61,72,68,80,77,85,90,88,97,101,104,112]}],fmt:v=>num(v)});
+  bars('b-queue',[['Scheduled social posts',23],['Reels rendering',6],['Site builds',4],['Monthly reports',4]],num);
+  items('deploys',[['✓','Olive & Thyme Bistro','Winter menu page · hel1-web-01 · 38 s · 4 min ago'],['✓','Vista Eye Clinic','Blog article · fsn1-web-02 · 41 s · 1 h ago'],['!','Bloom Florist','Failed: SSL check, retried OK · 3 h ago'],['✓','Summit Physio','New website launched · nbg1-app-01 · 2 min 10 s · Yesterday'],['✓','Atlas Legal','Contact form update · fsn1-web-02 · 35 s · Yesterday']]);
+  // security
+  kpis('sec-kpis',[
+    ['SSL certificates','67 / 68','<span class="d dn">1 renewal failed</span>'],
+    ['Backups','68 / 68','<span>all sites, last night</span>'],
+    ['Attacks blocked','1,284',pct(1284,1110)+' <span>last 7 days</span>'],
+    ['Failed logins','23','<span>last 24 hours</span>'],
+    ['Two-step login on','86%','<span>staff 100% · clients 71%</span>'],
+    ['Updates pending','2','<span>server software</span>']]);
+  legend('lg-atk',['Firewall blocks','Login attempts blocked']);
+  const d14=[...Array(14)].map((_,i)=>{const d=new Date(2026,11,1+i);return d.getDate()+' Dec'});
+  chart($('c-atk'),{label:'Attacks blocked per day',labels:d14,stack:true,series:[{name:'Firewall blocks',vals:[120,134,98,142,155,117,131,160,149,171,138,152,166,181]},{name:'Login attempts blocked',vals:[12,9,15,8,22,11,10,14,19,9,13,25,16,23]}],fmt:v=>num(v)});
+  $('check').innerHTML=[['good','Firewall active on all servers'],['good','Daily backups, copy kept off-site'],['good','Two-step login required for staff'],['warn','Two-step login for clients: 71%'],['warn','2 server updates pending'],['bad','1 SSL certificate renewal failed']].map(c=>`<div class="item">${dot(c[0],c[1])}</div>`).join('');
+  items('certs',[['!','bloomflorist-shop.example','SSL renewal failed: domain not pointing to our server. Ask client to update DNS.'],['!','Peak Fitness Studio · Instagram','Login expired. Client must reconnect before Dec 16 posts.'],['⏱','Sahara Travel · LinkedIn','Login expires in 9 days'],['⏱','harborrealty.example','SSL renews automatically in 12 days']]);
+  tbl('t-login',['Who','Role','When','Result'],[['You','Owner','Today 09:02',dot('good','OK')],['Omar','Staff','Today 08:47',dot('good','OK')],['unknown','—','Today 03:14',dot('bad','Blocked, 5 tries')],['Harbor Realty','Client','Yesterday',dot('good','OK')],['Nina','Staff','Yesterday',dot('good','OK')]]);
+  // overview department cards
+  const dep=[['finance','Finance',[['Revenue',eur(mrrNow)],['Margin',margin.toFixed(0)+'%'],['Overdue',dot('bad','€149')]]],
+    ['clients','Clients',[['Active',TOTAL.active+' of '+TOTAL.all],['New this month','3'],['At risk',dot(risk?'bad':'good',risk+' client')]]],
+    ['marketing','Marketing and content',[['Visitors',kfmt(traffic[11])],['Leads',num(leads[11])],['Awaiting approval',dot('warn','12 items')]]],
+    ['operations','Operations',[['Sites hosted','68'],['Uptime','99.98%'],['Servers',dot('warn','1 busy')]]],
+    ['security','Security',[['Attacks blocked','1,284 / wk'],['Backups',dot('good','All OK')],['Issues',dot('bad','3 to fix')]]]];
+  $('depts').innerHTML=dep.map(d=>`<a class="dept" href="#owner-${d[0]}"><h2>${d[1]}<span>Open →</span></h2><div class="status">${d[2].map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('')}</div></a>`).join('');
+}
+
 let range=12;
 function owner(){
   const sl=a=>a.slice(12-range);
@@ -258,22 +464,18 @@ function owner(){
   $('o-sub').textContent=`Monthly recurring revenue reached ${eur(now)} in November, led by Growth and Pro packages.`;
   kpis('o-kpis',[
     ['Monthly recurring revenue',eur(now),pct(now,prev)+' <span>vs Oct</span>'],
-    ['Active clients',active,`<span>of ${clients.length} total</span>`],
+    ['Active clients',TOTAL.active,`<span>of ${TOTAL.all} total</span>`],
     ['New clients this month','3',pct(3,2)+' <span>vs Oct</span>'],
-    ['Churn this month','1',`<span>1 paused · 0 cancelled</span>`],
+    ['Lost this quarter',TOTAL.cancelled,`<span>${TOTAL.paused} paused</span>`],
     ['Overdue invoices',eur(clients.filter(c=>c.overdue).reduce((s,c)=>s+c.fee,0)),`<span class="d dn">1 invoice · 14 days</span>`],
     ['Server uptime','99.98%',`<span>last 30 days · 3 servers</span>`]]);
   legend('lg-rev',['Starter','Growth','Pro']);
   chart($('c-rev'),{label:'Monthly recurring revenue by package',labels:sl(ML),stack:true,series:['Starter','Growth','Pro'].map((n,k)=>({name:n,vals:sl(m[k])})),fmt:(v,f)=>f?eur(v):'€'+kfmt(v)});
   chart($('c-traffic'),{label:'Traffic delivered',labels:sl(ML),series:[{name:'Visitors',vals:sl(traffic)}],fmt:(v,f)=>f?num(v):kfmt(v)});
   chart($('c-leads'),{label:'Leads generated',labels:sl(ML),stack:true,series:[{name:'Leads',vals:sl(leads)}],fmt:v=>num(v)});
+  sections(now,prev);
 }
 function ownerStatic(){
-  const groups=[['Active','var(--s1)'],['Onboarding','var(--s3)'],['Paused','var(--s2)']];
-  const cnts=groups.map(g=>clients.filter(c=>c.status===g[0]).length).concat([0]);
-  $('st-sub').textContent=`${clients.length} clients · 0 cancelled this quarter`;
-  $('st-bar').innerHTML=groups.map((g,i)=>`<div style="flex:${cnts[i]};background:${g[1]}" title="${g[0]}: ${cnts[i]}"></div>`).join('');
-  bars('st-list',groups.map((g,i)=>[g[0],cnts[i],g[1]]).concat([['Cancelled',0]]),num);
   const byFee=[...clients].sort((a,b)=>b.fee-a.fee).slice(0,10);
   bars('b-client',byFee.map(c=>[c.name,c.fee]),eur);
   const byProfit=[...clients].map(c=>[c.name,c.fee-c.cost]).sort((a,b)=>b[1]-a[1]).slice(0,10);
@@ -315,7 +517,7 @@ function table(){
     <td class="num"><span class="pill"><span class="dot" style="background:${h[0]}"></span>${h[1]} ${c.health}</span></td><td>${c.renew}</td></tr>`}).join('')}</tbody>`;
 }
 $('t-clients').addEventListener('click',e=>{const th=e.target.closest('th');if(th){const k=th.dataset.k;sortD=sortK===k?-sortD:1;sortK=k;table();return}
-  const a=e.target.closest('a[data-c]');if(a){e.preventDefault();$('pick').value=a.dataset.c;go('client')}});
+  const a=e.target.closest('a[data-c]');if(a){e.preventDefault();$('pick').value=a.dataset.c;curV='';go('client')}});
 
 // ---------- CLIENT ----------
 $('pick').innerHTML=clients.map(c=>`<option value="${c.i}">${c.name}</option>`).join('');
@@ -378,10 +580,18 @@ function client(){
   $('work').innerHTML=(c.social?[[posts+' social posts','published on '+fol.map(f=>f[0]).join(', ')],['2 blog articles','written and published'],['1 Reel','produced from your photos'],['Offer page updated','Winter offer with countdown'],['Monthly report','sent Dec 1']]:[['2 blog articles','written and published'],['Offer page updated','Winter offer with countdown'],['Speed check','site kept above 90'],['Monthly report','sent Dec 1']]).map(w=>`<div class="item"><span class="ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 7.5l2.5 2.5L11 4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span>${w[0]}<small>${w[1]}</small></span></div>`).join('');
   $('summary').textContent=up?`Your website had ${num(sum)} visitors, ${c.trend}% more than last month${c.social?', mostly thanks to Instagram Reels':''}. The winter offer page brought ${redeem} coupon redemptions. We recommend ${c.social?'two more Reels about your best-selling service':'adding a second offer page'} in January.`:`Visitors fell ${-c.trend}% this month${c.status==='Paused'?' while your account was paused':''}. Resuming regular posts and refreshing the offer page are the quickest ways to recover traffic in January.`;
   $('bill').innerHTML=`<span>Package</span><span>${c.pkg} · ${eur(c.fee)} / month</span><span>Next invoice</span><span>${c.renew}</span><span>Payment</span><span class="pill"><span class="dot" style="background:${c.overdue?'var(--bad)':'var(--good)'}"></span>${c.overdue?'Overdue '+c.overdue+' days':'Up to date'}</span>`;
+  bars('b-offer',[['WINTER20 · 20% off',redeem],['Free consultation',Math.round(redeem*.6)],['Refer a friend',Math.round(redeem*.25)]],num,'var(--s2)');
+  const mon=['Dec 1','Nov 1','Oct 1','Sep 1'];
+  tbl('t-cinv',['Invoice','Date','Amount','Status'],mon.map((m,i)=>['#'+(1214-c.i-i*100),m,eur(c.fee),i===0&&c.overdue?dot('bad','Overdue'):i===0&&c.i%3===2?dot('warn','Due Dec 15'):dot('good','Paid')]),[2]);
+  items('reports',[[DOC,'November 2026 report','Sent Dec 1 · visitors, leads, social, recommendations'],[DOC,'October 2026 report','Sent Nov 1'],[DOC,'September 2026 report','Sent Oct 1']]);
+  $('c-check').innerHTML=[['good','SSL certificate valid, renews Feb 2'],['good','Backed up daily, last backup 03:00 today'],['good','Uptime 99.99% in the last 30 days'],['good',`Firewall blocked ${num(80+c.i*23)} attacks this month`],[c.i%2?'warn':'good',c.i%2?'Two-step login is off for 1 team member':'Two-step login on for all your users']].map(x=>`<div class="item">${dot(x[0],x[1])}</div>`).join('');
+  $('c-conn').innerHTML=c.social?fol.map(f=>`<div class="item" style="justify-content:space-between"><span>${f[0]}<small>${c.name}</small></span>${c.i===4&&f[0]==='Instagram'?dot('bad','Expired: reconnect'):dot('good','Connected')}</div>`).join(''):'<p class="empty">No social accounts connected on the Starter package.</p>';
+  tbl('t-clogin',['Who','When','Device','Result'],[['You (owner)','Today 08:31','iPhone',dot('good','OK')],['Your manager','Yesterday','Windows laptop',dot('good','OK')],['Agency staff','Dec 12','Mac',dot('good','OK')],['unknown','Dec 10','Unknown',dot('bad','Blocked')]]);
   $('up').hidden=c.pkg==='Pro';$('msg').textContent='';
 }
 function renderAp(ci){
   const list=approvals[ci],w=list.filter(a=>a.s==='wait').length;
+  $('ap-badge').textContent=w||'';
   $('ap-sub').textContent=w?`${w} item${w>1?'s':''} need your decision`:'All caught up';
   $('approvals').innerHTML=list.map((a,i)=>`<div class="item" style="display:block"><b style="font-weight:600">${a.t}</b><small>${a.d} · ${a.w}</small>${a.s==='wait'?`<div class="acts"><button class="btn pri" data-a="ok" data-i="${i}">Approve</button><button class="btn" data-a="ch" data-i="${i}">Request changes</button></div>`:`<p class="pill" style="margin-top:6px"><span class="dot" style="background:${a.s==='ok'?'var(--good)':'var(--warn)'}"></span>${a.s==='ok'?'Approved: will publish as scheduled':'Changes requested: your agency has been notified'}</p>`}</div>`).join('');
 }
@@ -391,13 +601,16 @@ $('up').addEventListener('click',()=>{$('msg').textContent='In the real platform
 $('pick').addEventListener('change',client);
 
 // ---------- routing ----------
-function go(v){location.hash=v;view()}
-function view(){const v=location.hash==='#client'?'client':'owner';
+function go(v){location.hash=v}
+let curV='';
+function view(){const h=location.hash.slice(1);const [v0,t0]=h.split('-');const v=v0==='client'?'client':'owner';
+  const root=$(v),tabs=[...root.querySelectorAll('.tabs a')];const t=tabs.some(a=>a.dataset.t===t0)?t0:'overview';
   $('owner').hidden=v!=='owner';$('client').hidden=v!=='client';
   $('v-owner').setAttribute('aria-pressed',v==='owner');$('v-client').setAttribute('aria-pressed',v==='client');
-  charts.forEach(r=>r.disconnect());charts.length=0;
-  if(v==='owner'){seed=7;owner();ownerStatic();table()}else client();
-  window.scrollTo(0,0)}
+  tabs.forEach(a=>a.dataset.t===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  root.querySelectorAll('.sec').forEach(s=>s.hidden=s.dataset.s!==t);
+  if(v!==curV){curV=v;if(v==='owner'){seed=7;owner();ownerStatic();table()}else client();window.scrollTo(0,0)}
+  else{const nav=root.querySelector('.tabs');if(nav.getBoundingClientRect().top<0)nav.scrollIntoView()}}
 $('v-owner').onclick=()=>go('owner');$('v-client').onclick=()=>go('client');
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{range=+b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));const s=seed;owner();seed=s});
 addEventListener('hashchange',view);
