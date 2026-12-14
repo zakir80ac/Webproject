@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PresenceOS dashboards</title>
+<meta name="claude:search" content="A clickable mockup of two dashboards for a web agency platform: an agency owner command center with revenue, client, traffic, content and server charts, and a client performance dashboard with visitors, leads, social growth, approvals and reports. Switch between the views and between sample clients. Looks like a SaaS analytics admin panel with line and bar charts, KPI tiles and tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f6,#0d1416);--panel:light-dark(#ffffff,#152024);--ink:light-dark(#14161a,#e9eef0);--mute:light-dark(#596168,#9eabb0);
+--rule:light-dark(#e2e6e8,#26343a);--teal:light-dark(#0b5d63,#4fb8bf);--tealbg:light-dark(#0b5d63,#0b3d42);--soft:light-dark(#e6f0f0,#1b2d31);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);
+--good:#0aac23;--warn:#fbb315;--bad:#dc3c3d;--goodt:light-dark(#006c10,#4fd463);--badt:light-dark(#b42324,#ff8a8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:600}
+h1{font:400 clamp(26px,3.4vw,40px)/1.1 "Libre Caslon Text",Georgia,serif}
+h2{font-size:16px}
+h3{font-size:14px}
+p{margin:0}
+button,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+header{background:var(--tealbg);color:#fff;padding:10px max(3vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.logo svg{flex:none}
+.seg{display:flex;background:rgba(255,255,255,.12);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;color:inherit;padding:0 14px;min-height:40px;border-radius:8px;cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:#fff;color:#0b5d63}
+main{max-width:1280px;margin:0 auto;padding:20px max(3vw,16px) 48px}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.top p{color:var(--mute);margin-top:6px}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ctl .seg{background:var(--soft)}
+.ctl .seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+select{min-height:44px;font-size:16px;border:1px solid var(--rule);background:var(--panel);border-radius:10px;padding:0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border-radius:12px;padding:14px 16px;border:1px solid var(--rule)}
+.kpi b{display:block;font-size:26px;font-weight:600;letter-spacing:-.01em;margin:2px 0}
+.kpi span{color:var(--mute);font-size:13px}
+.up{color:var(--goodt)}.dn{color:var(--badt)}
+.d{font-size:13px;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;grid-column:span 6}
+.w12{grid-column:span 12}.w8{grid-column:span 8}.w4{grid-column:span 4}
+@media(max-width:900px){.card,.w8,.w4{grid-column:span 12}}
+.card>p.sub{color:var(--mute);font-size:13px;margin:2px 0 12px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chart{position:relative;height:240px}
+.chart svg{width:100%;height:100%;display:block;overflow:visible}
+.chart text{fill:var(--mute);font-size:12px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;padding:8px 10px;border-radius:8px;white-space:nowrap;opacity:0;transform:translate(-50%,-110%);z-index:2}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:13px}
+.bar .t{background:var(--soft);border-radius:4px;height:14px}
+.bar .f{height:100%;border-radius:0 4px 4px 0;background:var(--s1)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stackbar{display:flex;gap:2px;height:28px;border-radius:6px;overflow:hidden;margin:8px 0}
+.stackbar div{height:100%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{color:var(--mute);font-weight:500;font-size:13px;cursor:pointer;user-select:none}
+th:hover{color:var(--ink)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.list{display:grid;gap:0}
+.item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.item:last-child{border-bottom:0}
+.item small{display:block;color:var(--mute);font-size:13px}
+.ico{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--soft);color:var(--teal)}
+.btn{border:1px solid var(--rule);background:var(--panel);border-radius:8px;min-height:40px;padding:0 12px;cursor:pointer;font-size:14px}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:hover{filter:brightness(.96)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.post{border:1px solid var(--rule);border-radius:10px;overflow:hidden;font-size:13px}
+.thumb{aspect-ratio:1/1;max-height:200px;width:100%;display:grid;place-items:center;color:#fff;font-weight:600;text-align:center;padding:12px;font-size:15px;line-height:1.25}
+.post .m{padding:8px 10px;color:var(--mute)}
+.post .m b{color:var(--ink);font-weight:600}
+.note{color:var(--mute);font-size:13px;margin-top:20px}
+.status{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:14px}
+.status span:nth-child(odd){color:var(--mute)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:12px}
+.cal div{background:var(--soft);border-radius:6px;min-height:58px;padding:4px 5px}
+.cal .h{background:transparent;min-height:0;color:var(--mute);text-align:center}
+.cal em{display:block;font-style:normal;border-radius:4px;padding:1px 4px;margin-top:3px;color:#fff;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.empty{color:var(--mute);font-size:14px;padding:10px 0}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.5em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#fff"/><circle cx="14" cy="14" r="6" fill="none" stroke="#0b5d63" stroke-width="3"/><circle cx="14" cy="14" r="1.8" fill="#f47230"/></svg>
+    PresenceOS
+  </div>
+  <div class="seg" role="group" aria-label="Dashboard view">
+    <button id="v-owner" aria-pressed="true">Agency owner</button>
+    <button id="v-client" aria-pressed="false">Client view</button>
+  </div>
+</header>
+
+<main>
+<!-- OWNER -->
+<section id="owner">
+  <div class="top">
+    <div>
+      <h1 id="o-title">Command center</h1>
+      <p id="o-sub">All clients, revenue and servers in one place.</p>
+    </div>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Time range">
+        <button data-r="6" aria-pressed="false">6 months</button>
+        <button data-r="12" aria-pressed="true">12 months</button>
+      </div>
+    </div>
+  </div>
+  <div class="kpis" id="o-kpis"></div>
+  <div class="grid">
+    <div class="card w8"><h2>Monthly recurring revenue by package</h2><p class="sub">Hover for the monthly breakdown</p><div class="legend" id="lg-rev"></div><div class="chart" id="c-rev"></div></div>
+    <div class="card w4"><h2>Clients by status</h2><p class="sub" id="st-sub"></p><div class="stackbar" id="st-bar"></div><div class="bars" id="st-list"></div></div>
+    <div class="card"><h2>Revenue by client</h2><p class="sub">Top 10, monthly fee</p><div class="bars" id="b-client"></div></div>
+    <div class="card"><h2>Profit per client</h2><p class="sub">Fee minus hosting and AI costs, this month</p><div class="bars" id="b-profit"></div></div>
+    <div class="card"><h2>Traffic delivered to client sites</h2><p class="sub">Visitors across all sites, per month</p><div class="chart" id="c-traffic"></div></div>
+    <div class="card"><h2>Leads generated for clients</h2><p class="sub">Form fills, calls and offer redemptions</p><div class="chart" id="c-leads"></div></div>
+    <div class="card w8"><h2>Content published per week</h2><p class="sub">Posts and articles by network, last 12 weeks</p><div class="legend" id="lg-content"></div><div class="chart" id="c-content"></div></div>
+    <div class="card w4"><h2>Hetzner servers</h2><p class="sub">CPU load and sites hosted</p><div id="servers" class="list"></div></div>
+    <div class="card w12"><h2>Clients</h2><p class="sub">Click a column to sort · Click a client to open their dashboard</p><div class="scroll"><table class="stack" id="t-clients"></table></div></div>
+    <div class="card"><h2>Alerts</h2><p class="sub">Needs your attention</p><div class="list" id="alerts"></div></div>
+    <div class="card"><h2>Activity</h2><p class="sub">Latest across the platform</p><div class="list" id="feed"></div></div>
+  </div>
+</section>
+
+<!-- CLIENT -->
+<section id="client" hidden>
+  <div class="top">
+    <div>
+      <h1 id="c-title">My performance</h1>
+      <p id="c-sub"></p>
+    </div>
+    <div class="ctl">
+      <label for="pick" class="d" style="color:var(--mute)">Viewing as</label>
+      <select id="pick"></select>
+    </div>
+  </div>
+  <div class="kpis" id="c-kpis"></div>
+  <div class="grid">
+    <div class="card w8"><h2>Website visitors</h2><p class="sub">Daily, last 30 days</p><div class="chart" id="c-visits"></div></div>
+    <div class="card w4"><h2>Where visitors come from</h2><p class="sub">Share of visits, last 30 days</p><div class="bars" id="b-src"></div></div>
+    <div class="card"><h2>Followers by network</h2><p class="sub">Last 12 weeks</p><div class="legend" id="lg-fol"></div><div class="chart" id="c-fol"></div></div>
+    <div class="card"><h2>Leads per week</h2><p class="sub" id="conv"></p><div class="chart" id="c-cleads"></div></div>
+    <div class="card w12"><h2>Best performing posts</h2><p class="sub">This month, ranked by link clicks</p><div class="posts" id="posts"></div></div>
+    <div class="card"><h2>Top pages and offers</h2><p class="sub">Visits, last 30 days</p><div class="bars" id="b-pages"></div></div>
+    <div class="card"><h2>Visitors by device and city</h2><p class="sub">Last 30 days</p><div class="stackbar" id="dev-bar"></div><div class="legend" id="lg-dev"></div><div class="bars" id="b-city" style="margin-top:12px"></div></div>
+    <div class="card"><h2>Waiting for your approval</h2><p class="sub" id="ap-sub"></p><div class="list" id="approvals"></div></div>
+    <div class="card"><h2>Content calendar</h2><p class="sub">December 2026</p><div class="cal" id="cal"></div></div>
+    <div class="card w8"><h2>Leads inbox</h2><p class="sub">Newest first</p><div class="scroll"><table class="stack" id="t-leads"></table></div></div>
+    <div class="card w4"><h2>Website status</h2><p class="sub">Hosted on PresenceOS</p><div class="status" id="site"></div></div>
+    <div class="card"><h2>What we did for you this month</h2><p class="sub">Work log</p><div class="list" id="work"></div></div>
+    <div class="card"><h2>Monthly report and billing</h2><p class="sub">November 2026 summary, written by AI</p><p id="summary" style="font-size:15px"></p><div class="status" id="bill" style="margin-top:14px"></div><div class="acts"><button class="btn pri" id="dl">Download PDF report</button><button class="btn" id="up">Upgrade package</button></div><p class="d" id="msg" style="color:var(--mute);margin-top:8px"></p></div>
+  </div>
+</section>
+<p class="note">All names and numbers are sample data for this mockup. Prices shown in euros.</p>
+</main>
+
+<script>
+{
+// ---------- helpers ----------
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const $=id=>document.getElementById(id);
+const eur=n=>'€'+Math.round(n).toLocaleString('en-GB');
+const num=n=>Math.round(n).toLocaleString('en-GB');
+const kfmt=n=>n>=10000?(n/1000).toFixed(n>=100000?0:1)+'k':num(n);
+const pct=(a,b)=>{const p=(a-b)/b*100;return `<span class="d ${p>=0?'up':'dn'}">${p>=0?'▲':'▼'} ${Math.abs(p).toFixed(1)}%</span>`};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const C=['var(--s1)','var(--s2)','var(--s3)'];
+const legend=(id,names)=>{$(id).innerHTML=names.map((n,i)=>`<span><i style="background:${C[i]}"></i>${n}</span>`).join('')};
+const kpis=(id,arr)=>{$(id).innerHTML=arr.map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b>${k[2]||''}</div>`).join('')};
+const bars=(id,rows,fmt,color)=>{const mx=Math.max(...rows.map(r=>r[1]));$(id).innerHTML=rows.map(r=>`<div class="bar" title="${r[0]}: ${fmt(r[1])}"><span class="n">${r[0]}</span><div class="t"><div class="f" style="width:${Math.max(2,r[1]/mx*100)}%;background:${r[2]||color||'var(--s1)'}"></div></div><span class="v">${fmt(r[1])}</span></div>`).join('')};
+
+// ---------- SVG charts (line + stacked columns) with hover ----------
+const charts=[];
+function chart(el,o){
+  el.innerHTML='<svg role="img" aria-label="'+(o.label||'chart')+'"></svg><div class="tip"></div>';
+  const svg=el.firstChild,tip=el.lastChild;
+  const draw=()=>{
+    const W=el.clientWidth,H=el.clientHeight,L=48,R=10,T=10,B=26,pw=W-L-R,ph=H-T-B,n=o.labels.length;
+    if(W<50)return;
+    const tot=o.stack?o.labels.map((_,i)=>o.series.reduce((s,x)=>s+x.vals[i],0)):null;
+    const mxRaw=o.stack?Math.max(...tot):Math.max(...o.series.flatMap(s=>s.vals));
+    const step=Math.pow(10,Math.floor(Math.log10(mxRaw/4)));const nice=[1,2,2.5,5,10].map(m=>m*step).find(s=>mxRaw/s<=5);const mx=Math.ceil(mxRaw/nice)*nice;
+    const y=v=>T+ph-v/mx*ph;
+    const bw=pw/n,x=i=>o.stack?L+bw*i+bw/2:L+(n===1?pw/2:i*pw/(n-1));
+    let s='';
+    for(let v=0;v<=mx;v+=nice)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${o.fmt(v)}</text>`;
+    const every=Math.ceil(n/Math.max(2,Math.floor(pw/56)));
+    o.labels.forEach((l,i)=>{if(i%every===0||(!o.stack&&i===n-1&&(n-1)%every>=every*.8))s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${l}</text>`});
+    if(o.stack){
+      const w=Math.min(28,bw*.62);
+      o.labels.forEach((_,i)=>{let acc=0;o.series.forEach((se,k)=>{const v=se.vals[i];if(!v)return;const top=k===o.series.length-1;const y0=y(acc),y1=y(acc+v);acc+=v;
+        const h=Math.max(0,y0-y1-(k?2:0));
+        s+=top?`<path d="M${x(i)-w/2},${y1+h} v${-(h-4)} q0,-4 4,-4 h${w-8} q4,0 4,4 v${h-4} z" fill="${C[k]}"/>`:`<rect x="${x(i)-w/2}" y="${y1}" width="${w}" height="${h}" fill="${C[k]}"/>`});});
+    }else{
+      o.series.forEach((se,k)=>{s+=`<path d="${se.vals.map((v,i)=>(i?'L':'M')+x(i)+','+y(v)).join('')}" fill="none" stroke="${C[k]}" stroke-width="2" stroke-linejoin="round"/>`;
+        if(o.series.length===1)s+=`<path d="${se.vals.map((v,i)=>(i?'L':'M')+x(i)+','+y(v)).join('')}L${x(n-1)},${y(0)}L${x(0)},${y(0)}Z" fill="${C[k]}" opacity=".1"/>`});
+    }
+    s+=`<g id="hv"></g><rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/>`;
+    svg.innerHTML=s;
+    const hv=svg.querySelector('#hv');
+    const show=e=>{const r=svg.getBoundingClientRect();const px=e.clientX-r.left;
+      let i=o.stack?Math.floor((px-L)/bw):Math.round((px-L)/(pw/(n-1||1)));i=Math.max(0,Math.min(n-1,i));
+      hv.innerHTML=o.stack?`<rect x="${x(i)-bw/2}" y="${T}" width="${bw}" height="${ph}" fill="var(--ink)" opacity=".06"/>`:`<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${T+ph}" stroke="var(--mute)" stroke-dasharray="3 3"/>`+o.series.map((se,k)=>`<circle cx="${x(i)}" cy="${y(se.vals[i])}" r="5" fill="${C[k]}" stroke="var(--panel)" stroke-width="2"/>`).join('');
+      const rows=o.series.map((se,k)=>`<div><i style="background:${C[k]}"></i>${se.name}: ${o.fmt(se.vals[i],1)}</div>`).join('');
+      tip.innerHTML=`<b>${o.labels[i]}</b>${rows}${o.stack&&o.series.length>1?`<div>Total: ${o.fmt(tot[i],1)}</div>`:''}${o.extra?o.extra(i):''}`;
+      tip.style.left=Math.min(Math.max(x(i),90),W-90)+'px';tip.style.top=(o.stack?y(tot[i]):Math.min(...o.series.map(se=>y(se.vals[i]))))+'px';tip.style.opacity=1};
+    svg.onpointermove=show;svg.onpointerdown=show;svg.onpointerleave=()=>{hv.innerHTML='';tip.style.opacity=0};
+  };
+  if(el._ro)el._ro.disconnect();const ro=new ResizeObserver(draw);ro.observe(el);el._ro=ro;charts.push(ro);draw();
+}
+
+// ---------- OWNER sample data ----------
+const MONTHS=['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
+const ML=MONTHS.map((m,i)=>m+(i===0?' 25':i===1?' 26':''));
+const PRICE={Starter:149,Growth:449,Pro:990};
+const cnt={Starter:[17,18,18,19,20,21,21,22,23,24,25,26],Growth:[8,9,9,10,11,12,12,13,14,15,16,17],Pro:[2,3,3,3,4,4,5,5,6,6,6,7]};
+const mrr=k=>cnt[k].map(c=>c*PRICE[k]);
+const traffic=[38,41,43,47,52,55,58,61,66,71,77,84].map(v=>v*1000+Math.round(rnd()*900));
+const leads=[310,332,351,380,402,441,455,470,512,548,590,642];
+const names=['Olive & Thyme Bistro','Northgate Dental','Harbor Realty','Bloom Florist','Peak Fitness Studio','Sahara Travel','Atlas Legal','Nova Auto Care','Little Steps Nursery','Cedar Home Interiors','Urban Brew Coffee','Vista Eye Clinic','Marlow Bakery','Summit Physio'];
+const pk=['Pro','Growth','Pro','Starter','Growth','Pro','Growth','Starter','Starter','Growth','Starter','Pro','Starter','Growth'];
+const stat=['Active','Active','Active','Active','Active','Onboarding','Active','Paused','Active','Active','Active','Active','Onboarding','Active'];
+const lastAct=[0,1,3,12,2,0,6,48,9,4,21,1,0,35];
+const clients=names.map((n,i)=>{const p=pk[i];const tr=Math.round((p==='Pro'?9000:p==='Growth'?4500:1600)*(0.7+rnd()*0.7));
+  const fee=PRICE[p]+(p==='Pro'?Math.round(rnd()*4)*100:0);const cost=(p==='Pro'?140:p==='Growth'?75:22)+Math.round(rnd()*30);
+  const trend=stat[i]==='Paused'?-38:Math.round((rnd()-.25)*40);
+  const overdue=i===10?14:0;
+  let h=100;if(trend<0)h+=trend;if(lastAct[i]>30)h-=40;else if(lastAct[i]>10)h-=15;if(overdue)h-=25;if(stat[i]==='Paused')h-=20;
+  return {i,name:n,pkg:p,fee,status:stat[i],last:lastAct[i],sites:p==='Pro'?2:1,social:p==='Starter'?0:p==='Growth'?2:4,traffic:tr,trend,leads:Math.round(tr*(.006+rnd()*.008)),health:Math.max(5,Math.min(100,h)),renew:['Jan 4','Jan 12','Feb 1','Dec 28','Jan 20','Mar 2','Jan 9','Dec 19','Feb 15','Jan 30','Dec 22','Feb 8','Mar 14','Jan 2'][i],cost,overdue}});
+
+let range=12;
+function owner(){
+  const sl=a=>a.slice(12-range);
+  const m=['Starter','Growth','Pro'].map(k=>mrr(k));
+  const tot=m[0].map((_,i)=>m[0][i]+m[1][i]+m[2][i]);
+  const now=tot[11],prev=tot[10],first=tot[12-range];
+  const active=clients.filter(c=>c.status==='Active'&&c.last<=30).length;
+  $('o-title').textContent=`Revenue up ${((now-first)/first*100).toFixed(0)}% in ${range} months`;
+  $('o-sub').textContent=`Monthly recurring revenue reached ${eur(now)} in November, led by Growth and Pro packages.`;
+  kpis('o-kpis',[
+    ['Monthly recurring revenue',eur(now),pct(now,prev)+' <span>vs Oct</span>'],
+    ['Active clients',active,`<span>of ${clients.length} total</span>`],
+    ['New clients this month','3',pct(3,2)+' <span>vs Oct</span>'],
+    ['Churn this month','1',`<span>1 paused · 0 cancelled</span>`],
+    ['Overdue invoices',eur(clients.filter(c=>c.overdue).reduce((s,c)=>s+c.fee,0)),`<span class="d dn">1 invoice · 14 days</span>`],
+    ['Server uptime','99.98%',`<span>last 30 days · 3 servers</span>`]]);
+  legend('lg-rev',['Starter','Growth','Pro']);
+  chart($('c-rev'),{label:'Monthly recurring revenue by package',labels:sl(ML),stack:true,series:['Starter','Growth','Pro'].map((n,k)=>({name:n,vals:sl(m[k])})),fmt:(v,f)=>f?eur(v):'€'+kfmt(v)});
+  chart($('c-traffic'),{label:'Traffic delivered',labels:sl(ML),series:[{name:'Visitors',vals:sl(traffic)}],fmt:(v,f)=>f?num(v):kfmt(v)});
+  chart($('c-leads'),{label:'Leads generated',labels:sl(ML),stack:true,series:[{name:'Leads',vals:sl(leads)}],fmt:v=>num(v)});
+}
+function ownerStatic(){
+  const groups=[['Active','var(--s1)'],['Onboarding','var(--s3)'],['Paused','var(--s2)']];
+  const cnts=groups.map(g=>clients.filter(c=>c.status===g[0]).length).concat([0]);
+  $('st-sub').textContent=`${clients.length} clients · 0 cancelled this quarter`;
+  $('st-bar').innerHTML=groups.map((g,i)=>`<div style="flex:${cnts[i]};background:${g[1]}" title="${g[0]}: ${cnts[i]}"></div>`).join('');
+  bars('st-list',groups.map((g,i)=>[g[0],cnts[i],g[1]]).concat([['Cancelled',0]]),num);
+  const byFee=[...clients].sort((a,b)=>b.fee-a.fee).slice(0,10);
+  bars('b-client',byFee.map(c=>[c.name,c.fee]),eur);
+  const byProfit=[...clients].map(c=>[c.name,c.fee-c.cost]).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  bars('b-profit',byProfit,eur,'var(--s3)');
+  const W=[...Array(12)].map((_,i)=>'W'+(39+i));
+  legend('lg-content',['Instagram','LinkedIn','Facebook']);
+  chart($('c-content'),{label:'Content published per week',labels:W,stack:true,series:[
+    {name:'Instagram',vals:W.map((_,i)=>38+i*2+Math.round(rnd()*8))},
+    {name:'LinkedIn',vals:W.map((_,i)=>18+i+Math.round(rnd()*6))},
+    {name:'Facebook',vals:W.map(()=>14+Math.round(rnd()*6))}],fmt:v=>num(v)});
+  const sv=[['hel1-web-01','Helsinki · CPX31',41,28],['fsn1-web-02','Falkenstein · CPX31',72,31],['nbg1-app-01','Nuremberg · CPX41',86,9]];
+  $('servers').innerHTML=sv.map(s=>{const st=s[2]>80?['var(--bad)','High load: add a server soon']:s[2]>65?['var(--warn)','Busy']:['var(--good)','Healthy'];
+    return `<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-weight:600">${s[0]}</b><span class="pill"><span class="dot" style="background:${st[0]}"></span>${st[1]}</span></div><small>${s[1]} · ${s[3]} sites</small><div class="bar" style="grid-template-columns:4em minmax(0,1fr) 3em;margin-top:6px"><span class="n">CPU</span><div class="t"><div class="f" style="width:${s[2]}%;background:${st[0]}"></div></div><span class="v">${s[2]}%</span></div></div>`}).join('');
+  $('alerts').innerHTML=[
+    ['!','4 posts for Harbor Realty waiting for client approval for more than 48 hours'],
+    ['!','Instagram connection expired for Peak Fitness Studio. Reconnect needed.'],
+    ['!','SSL certificate renewal failed for bloomflorist-shop.example'],
+    ['▼','Nova Auto Care traffic dropped 38% this month (account paused)'],
+    ['€','Invoice #1102 for Urban Brew Coffee is overdue by 14 days'],
+    ['↑','nbg1-app-01 CPU is at 86%. Consider adding a server.']].map(a=>`<div class="item"><span class="ico" aria-hidden="true">${a[0]}</span><span>${a[1]}</span></div>`).join('');
+  $('feed').innerHTML=[
+    ['Site published','Olive & Thyme Bistro: new winter menu page','4 min ago'],
+    ['Reel posted','Peak Fitness Studio on Instagram','22 min ago'],
+    ['New lead','Northgate Dental: implant consultation form','35 min ago'],
+    ['Content approved','Vista Eye Clinic approved 6 posts','1 h ago'],
+    ['AI drafted','12 posts for Sahara Travel for January','2 h ago'],
+    ['Client signed up','Summit Physio on Growth package','Yesterday']].map(a=>`<div class="item"><span class="ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="4" fill="currentColor"/></svg></span><span>${a[0]}<small>${a[1]} · ${a[2]}</small></span></div>`).join('');
+}
+// client table with sort
+const cols=[['Client','name'],['Package','pkg'],['Fee','fee',1],['Status','status'],['Last active','last',1],['Sites','sites',1],['Social','social',1],['Traffic','traffic',1],['Leads','leads',1],['Health','health',1],['Renews','renew']];
+let sortK='health',sortD=1;
+function table(){
+  const rows=[...clients].sort((a,b)=>{const x=a[sortK],y=b[sortK];return (x>y?1:x<y?-1:0)*sortD});
+  const hc=h=>h>=75?['var(--good)','Healthy']:h>=50?['var(--warn)','Watch']:['var(--bad)','At risk'];
+  $('t-clients').innerHTML=`<thead><tr>${cols.map(c=>`<th class="${c[2]?'num':''}" data-k="${c[1]}" aria-sort="${sortK===c[1]?(sortD>0?'ascending':'descending'):'none'}">${c[0]}${sortK===c[1]?(sortD>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>${rows.map(c=>{const h=hc(c.health);return `<tr>
+    <td><a href="#client" data-c="${c.i}" style="color:var(--teal);font-weight:500">${c.name}</a></td><td>${c.pkg}</td><td class="num">${eur(c.fee)}</td>
+    <td>${c.status}</td><td class="num">${c.last===0?'Today':c.last+' d ago'}</td><td class="num">${c.sites}</td><td class="num">${c.social}</td>
+    <td class="num">${num(c.traffic)} <span class="d ${c.trend>=0?'up':'dn'}">${c.trend>=0?'▲':'▼'}${Math.abs(c.trend)}%</span></td><td class="num">${c.leads}</td>
+    <td class="num"><span class="pill"><span class="dot" style="background:${h[0]}"></span>${h[1]} ${c.health}</span></td><td>${c.renew}</td></tr>`}).join('')}</tbody>`;
+}
+$('t-clients').addEventListener('click',e=>{const th=e.target.closest('th');if(th){const k=th.dataset.k;sortD=sortK===k?-sortD:1;sortK=k;table();return}
+  const a=e.target.closest('a[data-c]');if(a){e.preventDefault();$('pick').value=a.dataset.c;go('client')}});
+
+// ---------- CLIENT ----------
+$('pick').innerHTML=clients.map(c=>`<option value="${c.i}">${c.name}</option>`).join('');
+const approvals={};
+const day=(i)=>{const d=new Date(2026,10,15+i);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+function client(){
+  const c=clients[+$('pick').value];seed=1000+c.i*97;
+  const base=c.traffic/30;
+  const visits=[...Array(30)].map((_,i)=>Math.round(base*(0.75+i/30*0.4+(rnd()-.5)*.35)*((i%7===5||i%7===6)?1.18:1)));
+  const sum=visits.reduce((a,b)=>a+b,0),prev=Math.round(sum/(1+c.trend/100));
+  const wl=[...Array(12)].map((_,i)=>'W'+(39+i));
+  const lw=wl.map((_,i)=>Math.max(0,Math.round(c.leads/4.3*(.7+i/12*.5+(rnd()-.5)*.4))));
+  const ig=c.social?Math.round(1200+rnd()*6000):0,li=c.social>1?Math.round(400+rnd()*2500):0,fb=c.social>2?Math.round(800+rnd()*3000):0;
+  const grow=(b,r)=>wl.map((_,i)=>Math.round(b*(1+r*i/11)));
+  const fol=[['Instagram',grow(ig,.18)],['LinkedIn',grow(li,.12)],['Facebook',grow(fb,.05)]].filter(f=>f[1][0]);
+  const folGain=fol.reduce((s,f)=>s+f[1][11]-f[1][7],0);
+  const eng=Math.round(folGain*6+c.traffic*.08);
+  const posts=c.social?8+Math.round(rnd()*10):0;
+  const redeem=Math.round(c.leads*.35);
+  const up=c.trend>=0;
+  $('c-title').textContent=c.social?(up?`Visitors up ${c.trend}% this month`:`Visitors down ${-c.trend}% this month`):(up?`Website visitors up ${c.trend}%`:`Website visitors down ${-c.trend}%`);
+  $('c-sub').textContent=`${c.name} · ${c.pkg} package · last 30 days compared with the 30 before`;
+  kpis('c-kpis',[
+    ['Website visitors',num(sum),pct(sum,prev)],
+    ['Leads and enquiries',c.leads,pct(c.leads,Math.max(1,Math.round(c.leads/(1+c.trend/150))))],
+    ['Followers gained',c.social?'+'+num(folGain):'—',c.social?'<span>all networks, 30 days</span>':'<span>No social package</span>'],
+    ['Engagement',c.social?kfmt(eng):'—',c.social?'<span>likes, comments, shares</span>':''],
+    ['Offer redemptions',redeem,'<span>coupon codes used</span>'],
+    ['Posts published',posts||'—',c.social?'<span>this month</span>':'']]);
+  chart($('c-visits'),{label:'Website visitors per day',labels:visits.map((_,i)=>day(i)),series:[{name:'Visitors',vals:visits}],fmt:(v,f)=>f?num(v):kfmt(v)});
+  const src=c.social?[['Instagram',34],['Google search',27],['Direct',15],['LinkedIn',c.social>1?11:0],['Facebook',c.social>2?8:0],['Email',5]]:[['Google search',52],['Direct',31],['Google Maps',12],['Email',5]];
+  const st=src.reduce((s,r)=>s+r[1],0);bars('b-src',src.filter(r=>r[1]).map(r=>[r[0],r[1]/st*100]),v=>v.toFixed(0)+'%');
+  if(fol.length){$('lg-fol').innerHTML=fol.map((f,i)=>`<span><i style="background:${C[i]}"></i>${f[0]}</span>`).join('');
+    chart($('c-fol'),{label:'Followers by network',labels:wl,series:fol.map(f=>({name:f[0],vals:f[1]})),fmt:(v,f)=>f?num(v):kfmt(v)});}
+  else{$('lg-fol').innerHTML='';$('c-fol').innerHTML='<p class="empty">No social accounts on the Starter package. Upgrade to Growth to connect Instagram and LinkedIn.</p>'}
+  const totL=lw.reduce((a,b)=>a+b,0);
+  $('conv').textContent=`${totL} leads in 12 weeks · ${(c.leads/sum*100).toFixed(1)}% of visitors became leads this month`;
+  chart($('c-cleads'),{label:'Leads per week',labels:wl,stack:true,series:[{name:'Leads',vals:lw}],fmt:v=>num(v)});
+  const pcol=['#0b5d63','#c4431a','#1b64be','#6a4ce2'];
+  const ptxt=[['Reel','Winter offer: 20% off this week'],['Carousel','5 things to know before you book'],['Post','Meet the team behind the scenes'],['Story','Last chance: offer ends Sunday']];
+  $('posts').innerHTML=c.social?ptxt.map((p,i)=>`<div class="post"><div class="thumb" style="background:${pcol[i]}">${p[1]}</div><div class="m"><b>${p[0]}</b> · ${['Instagram','Instagram','LinkedIn','Instagram'][i]}<br>Reach ${kfmt(Math.round(ig*(2.4-i*.45)))} · ${Math.round(c.leads*(.5-i*.1)*3)} clicks</div></div>`).join(''):'<p class="empty">Social posting starts on the Growth package.</p>';
+  bars('b-pages',[['Home',.31],['Winter offer',.22],['Services',.16],['Contact',.11],['Blog: seasonal guide',.08],['About us',.06]].map(r=>[r[0],sum*r[1]]),num);
+  const dv=[['Mobile',68],['Desktop',27],['Tablet',5]];
+  $('dev-bar').innerHTML=dv.map((d,i)=>`<div style="flex:${d[1]};background:${C[i]}" title="${d[0]} ${d[1]}%"></div>`).join('');
+  $('lg-dev').innerHTML=dv.map((d,i)=>`<span><i style="background:${C[i]}"></i>${d[0]} ${d[1]}%</span>`).join('');
+  bars('b-city',[['Berlin',.29],['Hamburg',.14],['Munich',.11],['Cologne',.08],['Other',.38]].map(r=>[r[0],sum*r[1]]),num,'var(--s3)');
+  if(!approvals[c.i])approvals[c.i]=c.social?[['Instagram Reel','Behind the scenes of our busiest week','Scheduled for Dec 16'],['LinkedIn post','Why clients choose us in 2027','Scheduled for Dec 17'],['Instagram carousel','Holiday opening hours','Scheduled for Dec 18'],['Blog article','A simple guide to winter offers','Publish on Dec 19']].map(a=>({t:a[0],d:a[1],w:a[2],s:'wait'})):[{t:'Blog article',d:'A simple guide to winter offers',w:'Publish on Dec 19',s:'wait'}];
+  renderAp(c.i);
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const ev={1:[0,'IG'],3:[1,'LI'],5:[0,'IG'],8:[2,'Blog'],10:[0,'Reel'],12:[1,'LI'],15:[0,'IG'],16:[0,'Reel'],17:[1,'LI'],18:[0,'IG'],19:[2,'Blog'],22:[0,'Reel'],24:[1,'LI'],29:[0,'IG']};
+  let cal=days.map(d=>`<div class="h">${d}</div>`).join('')+'<div style="background:transparent"></div>';
+  for(let d=1;d<=31;d++){const e=ev[d];const show=e&&(c.social||e[1]==='Blog');cal+=`<div${d===14?' style="outline:2px solid var(--teal)"':''}>${d}${show?`<em style="background:${C[e[0]]}">${e[1]}${d<14?' ✓':''}</em>`:''}</div>`}
+  $('cal').innerHTML=cal;
+  const ln=['Anna Keller','Jonas Weber','Mia Schulz','Lukas Hoffmann','Sofia Wagner','Felix Becker','Lea Fischer'];
+  const lsrc=['Instagram','Google search','Winter offer','LinkedIn','Direct','Instagram','Google Maps'];
+  const lmsg=['Asked about prices for next week','Booking request for Saturday','Used code WINTER20','Wants a call back','General question','Group booking for 8 people','Asked about opening hours'];
+  $('t-leads').innerHTML=`<thead><tr><th>Name</th><th>Source</th><th>Message</th><th>Received</th></tr></thead><tbody>${ln.map((n,i)=>`<tr><td>${n}</td><td>${c.social||!/Insta|Linked/.test(lsrc[i])?lsrc[i]:'Direct'}</td><td>${lmsg[i]}</td><td>${['Today 10:42','Today 08:15','Yesterday','Yesterday','Dec 11','Dec 10','Dec 9'][i]}</td></tr>`).join('')}</tbody>`;
+  const slug=c.name.toLowerCase().replace(/[^a-z]+/g,'')+'.example';
+  $('site').innerHTML=`<span>Status</span><span class="pill"><span class="dot" style="background:var(--good)"></span>Live</span><span>Address</span><span>${slug}</span><span>SSL</span><span class="pill"><span class="dot" style="background:var(--good)"></span>Secure, renews Feb 2</span><span>Speed score</span><span>${90+c.i%8} / 100</span><span>Last updated</span><span>${c.last===0?'Today':c.last+' days ago'}</span><span>Backups</span><span>Daily, kept 30 days</span>`;
+  $('work').innerHTML=(c.social?[[posts+' social posts','published on '+fol.map(f=>f[0]).join(', ')],['2 blog articles','written and published'],['1 Reel','produced from your photos'],['Offer page updated','Winter offer with countdown'],['Monthly report','sent Dec 1']]:[['2 blog articles','written and published'],['Offer page updated','Winter offer with countdown'],['Speed check','site kept above 90'],['Monthly report','sent Dec 1']]).map(w=>`<div class="item"><span class="ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 7.5l2.5 2.5L11 4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span>${w[0]}<small>${w[1]}</small></span></div>`).join('');
+  $('summary').textContent=up?`Your website had ${num(sum)} visitors, ${c.trend}% more than last month${c.social?', mostly thanks to Instagram Reels':''}. The winter offer page brought ${redeem} coupon redemptions. We recommend ${c.social?'two more Reels about your best-selling service':'adding a second offer page'} in January.`:`Visitors fell ${-c.trend}% this month${c.status==='Paused'?' while your account was paused':''}. Resuming regular posts and refreshing the offer page are the quickest ways to recover traffic in January.`;
+  $('bill').innerHTML=`<span>Package</span><span>${c.pkg} · ${eur(c.fee)} / month</span><span>Next invoice</span><span>${c.renew}</span><span>Payment</span><span class="pill"><span class="dot" style="background:${c.overdue?'var(--bad)':'var(--good)'}"></span>${c.overdue?'Overdue '+c.overdue+' days':'Up to date'}</span>`;
+  $('up').hidden=c.pkg==='Pro';$('msg').textContent='';
+}
+function renderAp(ci){
+  const list=approvals[ci],w=list.filter(a=>a.s==='wait').length;
+  $('ap-sub').textContent=w?`${w} item${w>1?'s':''} need your decision`:'All caught up';
+  $('approvals').innerHTML=list.map((a,i)=>`<div class="item" style="display:block"><b style="font-weight:600">${a.t}</b><small>${a.d} · ${a.w}</small>${a.s==='wait'?`<div class="acts"><button class="btn pri" data-a="ok" data-i="${i}">Approve</button><button class="btn" data-a="ch" data-i="${i}">Request changes</button></div>`:`<p class="pill" style="margin-top:6px"><span class="dot" style="background:${a.s==='ok'?'var(--good)':'var(--warn)'}"></span>${a.s==='ok'?'Approved: will publish as scheduled':'Changes requested: your agency has been notified'}</p>`}</div>`).join('');
+}
+$('approvals').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const ci=+$('pick').value;approvals[ci][+b.dataset.i].s=b.dataset.a;renderAp(ci)});
+$('dl').addEventListener('click',()=>{$('msg').textContent='In the real platform this downloads the branded PDF report.'});
+$('up').addEventListener('click',()=>{$('msg').textContent='In the real platform this opens the upgrade and checkout flow.'});
+$('pick').addEventListener('change',client);
+
+// ---------- routing ----------
+function go(v){location.hash=v;view()}
+function view(){const v=location.hash==='#client'?'client':'owner';
+  $('owner').hidden=v!=='owner';$('client').hidden=v!=='client';
+  $('v-owner').setAttribute('aria-pressed',v==='owner');$('v-client').setAttribute('aria-pressed',v==='client');
+  charts.forEach(r=>r.disconnect());charts.length=0;
+  if(v==='owner'){seed=7;owner();ownerStatic();table()}else client();
+  window.scrollTo(0,0)}
+$('v-owner').onclick=()=>go('owner');$('v-client').onclick=()=>go('client');
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{range=+b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));const s=seed;owner();seed=s});
+addEventListener('hashchange',view);
+view();
+}
+</script>
+</body>
+</html>
